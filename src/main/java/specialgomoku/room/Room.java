@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import specialgomoku.rule.GomokuGame;
-import specialgomoku.rule.WinMode;
 
 /** 방 하나의 상태. RoomService가 이 객체를 잠근 채로만 읽고 쓴다. */
 class Room {
@@ -26,7 +25,6 @@ class Room {
 
 	final String id;
 	final int size;
-	final WinMode mode;
 	final List<Player> players = new ArrayList<>(2);
 	/** 아직 시작하지 않았으면 null */
 	GomokuGame game;
@@ -34,10 +32,9 @@ class Room {
 	Instant emptySince;
 	boolean deleted;
 
-	Room(String id, int size, WinMode mode) {
+	Room(String id, int size) {
 		this.id = id;
 		this.size = size;
-		this.mode = mode;
 	}
 
 	boolean isPlaying() {

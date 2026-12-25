@@ -24,7 +24,6 @@ import specialgomoku.room.Messages.Phase;
 import specialgomoku.room.Messages.State;
 import specialgomoku.rule.EndReason;
 import specialgomoku.rule.IllegalMoveException;
-import specialgomoku.rule.WinMode;
 
 class RoomServiceTest {
 
@@ -35,7 +34,7 @@ class RoomServiceTest {
 
 	@Test
 	void 두_명이_모이면_한_명만_자기_차례로_시작한다() {
-		service.create(a, " 가 ", 13, WinMode.DECLARE);
+		service.create(a, " 가 ", 13);
 		assertTrue(a.joined().room().matches("\\d{4}"));
 		assertEquals(Phase.WAITING, a.state().phase());
 
@@ -43,7 +42,6 @@ class RoomServiceTest {
 
 		assertEquals(Phase.PLAYING, a.state().phase());
 		assertEquals(13, b.state().size());
-		assertEquals(WinMode.DECLARE, b.state().mode());
 		assertEquals("가", b.state().opponent().nickname());
 		assertNotEquals(a.state().myTurn(), b.state().myTurn());
 	}
@@ -53,10 +51,10 @@ class RoomServiceTest {
 		Set<String> ids = new HashSet<>();
 		for (int i = 0; i < 9000; i++) {
 			TestConnection c = new TestConnection();
-			service.create(c, "가", 15, WinMode.AUTO);
+			service.create(c, "가", 15);
 			assertTrue(ids.add(c.joined().room()));
 		}
-		assertEquals("NO_ROOM", codeOf(() -> service.create(a, "가", 15, WinMode.AUTO)));
+		assertEquals("NO_ROOM", codeOf(() -> service.create(a, "가", 15)));
 	}
 
 	@Test
@@ -65,6 +63,14 @@ class RoomServiceTest {
 		start();
 		assertEquals("ROOM_FULL",
 				codeOf(() -> service.join(new TestConnection(), "다", a.joined().room())));
+	}
+
+	@Test
+	void 빈칸으로_보이는_닉네임은_거절한다() {
+		for (String blank : new String[] {null, "", "   ", "\u3000", "\u3164\u3164", "\u200B", "\u2800 "}) {
+			assertEquals("INVALID", codeOf(() -> service.create(a, blank, 15)));
+		}
+		assertEquals("INVALID", codeOf(() -> service.create(a, "열한글자나되는긴닉네임", 15)));
 	}
 
 	@Test
@@ -160,7 +166,7 @@ class RoomServiceTest {
 
 	@Test
 	void 아무도_없는_방은_십분_뒤_지운다() {
-		service.create(a, "가", 15, WinMode.AUTO);
+		service.create(a, "가", 15);
 		String room = a.joined().room();
 		service.disconnected(a);
 		clock.advance(Duration.ofMinutes(10).minusSeconds(1));
@@ -179,7 +185,7 @@ class RoomServiceTest {
 
 	@Test
 	void 방장이_잠깐_자리를_비웠으면_돌아왔을_때_시작한다() {
-		service.create(a, "가", 15, WinMode.AUTO);
+		service.create(a, "가", 15);
 		service.disconnected(a);
 		service.join(b, "나", a.joined().room());
 		assertEquals(Phase.WAITING, b.state().phase());
@@ -189,7 +195,7 @@ class RoomServiceTest {
 	}
 
 	private void start() {
-		service.create(a, "가", 15, WinMode.AUTO);
+		service.create(a, "가", 15);
 		service.join(b, "나", a.joined().room());
 	}
 

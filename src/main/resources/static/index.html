@@ -31,14 +31,7 @@
 						<label><input type="radio" name="size" value="15" checked><span>15줄</span></label>
 					</div>
 				</fieldset>
-				<fieldset>
-					<legend>승리 판정</legend>
-					<div class="choices">
-						<label><input type="radio" name="mode" value="AUTO" checked><span>자동</span></label>
-						<label><input type="radio" name="mode" value="DECLARE"><span>직접 선언</span></label>
-					</div>
-					<p id="mode-help" class="help"></p>
-				</fieldset>
+				<p class="help">‘오목!’을 누르고 둔 수로 5개 이상이 되면 이기고, 아니면 집니다. 선언하지 않으면 5개가 되어도 알려주지 않습니다.</p>
 				<button class="primary">방 만들기</button>
 			</form>
 
@@ -48,7 +41,7 @@
 					<span>방 번호</span>
 					<input id="room-number" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리">
 				</label>
-				<button>들어가기</button>
+				<button class="primary">들어가기</button>
 			</form>
 			<p id="home-error" class="error" role="alert"></p>
 		</div>
@@ -78,7 +71,7 @@
 				<button id="resign">기권</button>
 			</div>
 			<div id="end-actions" class="actions">
-				<p class="legend"><span class="mine">나</span><span class="theirs" id="legend-opponent"></span></p>
+				<p id="end-legend" class="legend"><span id="legend-me">나</span><span id="legend-opponent"></span></p>
 				<button id="rematch" class="primary">한 판 더</button>
 				<a href="/">처음으로</a>
 			</div>

@@ -14,7 +14,6 @@ import specialgomoku.room.Connection;
 import specialgomoku.room.RoomException;
 import specialgomoku.room.RoomService;
 import specialgomoku.rule.IllegalMoveException;
-import specialgomoku.rule.WinMode;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -27,7 +26,7 @@ class GameSocketHandler extends TextWebSocketHandler {
 	private static final int SEND_BUFFER_BYTES = 256 * 1024;
 
 	/** 브라우저가 보내는 메시지. 종류에 따라 필요한 값만 들어 있다. */
-	record Request(String type, String nickname, Integer size, WinMode mode, String room, String token,
+	record Request(String type, String nickname, Integer size, String room, String token,
 			Integer x, Integer y, Boolean declare) {
 	}
 
@@ -75,7 +74,7 @@ class GameSocketHandler extends TextWebSocketHandler {
 			case "pong" -> {
 				// lastSeen만 갱신하면 된다.
 			}
-			case "create" -> rooms.create(connection, r.nickname(), r.size() == null ? 0 : r.size(), r.mode());
+			case "create" -> rooms.create(connection, r.nickname(), r.size() == null ? 0 : r.size());
 			case "join" -> rooms.join(connection, r.nickname(), r.room());
 			case "resume" -> rooms.resume(connection, r.room(), r.token());
 			case "move" -> {

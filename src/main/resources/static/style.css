@@ -6,9 +6,12 @@
 	--wood-light: #ecd0a0;
 	--ink: #35220f;
 	--ink-muted: #65482a;
-	--mine: #1f4e96;
-	--theirs: #b5341f;
+	--focus: #1f4e96;
+	--danger: #b5341f;
+	--black: #1d1f20;
+	--white: #f7f6f1;
 	--mark: #ffe14d;
+	--win: #e0301e;
 }
 
 * { box-sizing: border-box; }
@@ -72,8 +75,8 @@ input::placeholder { color: #7a6246; }
 	border-radius: 4px;
 }
 .choices input:checked + span { background: var(--ink); border-color: var(--ink); color: #fbf0dc; font-weight: 600; }
-.choices input:focus-visible + span { outline: 3px solid var(--mine); outline-offset: 2px; }
-.help { margin-top: .5rem; min-height: 3em; font-size: .9375rem; color: #4d3319; }
+.choices input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.help { font-size: .9375rem; color: #4d3319; }
 .error { font-weight: 600; color: #8c1c0c; }
 .error:empty { display: none; }
 .room-number { font-size: 4rem; line-height: 1; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
@@ -92,7 +95,7 @@ button {
 }
 button.primary { background: var(--table); border-color: var(--table); color: var(--table-text); }
 button:disabled { opacity: .5; cursor: default; }
-button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--mine); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* 게임 화면: 판이 화면 폭과 높이 안에 모두 들어오게 한다. */
 #game { width: min(100%, 44rem, max(17rem, calc(100vh - 13rem))); padding: .75rem .5rem; }
@@ -114,8 +117,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 #room-info { margin-top: .5rem; font-size: .875rem; color: var(--table-muted); }
 .legend { display: flex; gap: .875rem; margin-right: auto; }
 .legend span::before { content: ""; display: inline-block; width: .875em; height: .875em; margin-right: .375em; border-radius: 50%; border: 1px solid #fff; vertical-align: -.08em; }
-.legend .mine::before { background: var(--mine); }
-.legend .theirs::before { background: var(--theirs); }
+.legend .black::before { background: var(--black); }
+.legend .white::before { background: var(--white); }
 
 .grid { stroke: #4b3114; stroke-width: .035; fill: none; }
 .star { fill: #4b3114; }
@@ -123,10 +126,11 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .last-dot { fill: #fff; }
 .pick { fill: rgb(133 138 140 / .55); stroke: #17304f; stroke-width: .07; pointer-events: none; }
 .hover { fill: rgb(100 105 108 / .4); pointer-events: none; }
-.stone.mine { fill: var(--mine); stroke: #12315f; }
-.stone.theirs { fill: var(--theirs); stroke: #721d0f; }
-.stone.win { stroke: var(--mark); stroke-width: .11; }
-.number { fill: #fff; font-size: .42px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.stone.black { fill: var(--black); stroke: #000; }
+.stone.white { fill: var(--white); stroke: #6d6a60; }
+.stone.win { stroke: var(--win); stroke-width: .11; }
+.number { fill: var(--white); font-size: .42px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.number.white { fill: var(--black); }
 
 #connection {
 	position: fixed;
@@ -143,4 +147,4 @@ dialog { width: min(22rem, calc(100% - 2rem)); padding: 1.25rem; border: 0; bord
 dialog::backdrop { background: rgb(10 18 14 / .6); }
 dialog p { margin: .375rem 0 1.25rem; }
 dialog button { flex: 1; }
-dialog .danger { background: var(--theirs); border-color: var(--theirs); color: #fff; }
+dialog .danger { background: var(--danger); border-color: var(--danger); color: #fff; }

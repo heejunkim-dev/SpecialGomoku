@@ -7,6 +7,7 @@ import java.util.Set;
 
 /**
  * 자유오목 한 판의 규칙. 통신이나 화면은 전혀 모른다.
+ * "오목!"을 선언하고 둔 수로 5개 이상을 만들어야 이기고, 선언이 틀리면 진다.
  * 플레이어는 0과 1로 구분하며, 금수는 없다.
  */
 public class GomokuGame {
@@ -16,18 +17,16 @@ public class GomokuGame {
 	private static final int GOAL = 5;
 
 	private final int size;
-	private final WinMode mode;
 	private final Integer[][] board;
 	private final List<Move> moves = new ArrayList<>();
 	private int turn;
 	private GameResult result;
 
-	public GomokuGame(int size, WinMode mode, int firstPlayer) {
+	public GomokuGame(int size, int firstPlayer) {
 		if (!isValidSize(size)) {
 			throw new IllegalArgumentException("지원하지 않는 판 크기: " + size);
 		}
 		this.size = size;
-		this.mode = mode;
 		this.board = new Integer[size][size];
 		this.turn = firstPlayer;
 	}
@@ -48,20 +47,14 @@ public class GomokuGame {
 		if (board[y][x] != null) {
 			throw new IllegalMoveException("이미 돌이 있는 자리입니다.");
 		}
-		if (declare && mode != WinMode.DECLARE) {
-			throw new IllegalMoveException("이 방은 자동 판정이라 선언할 수 없습니다.");
-		}
 
 		board[y][x] = player;
 		moves.add(new Move(player, new Point(x, y)));
 
-		boolean five = !linesThrough(x, y).isEmpty();
 		if (declare) {
-			result = five
+			result = !linesThrough(x, y).isEmpty()
 					? new GameResult(player, EndReason.DECLARED)
 					: new GameResult(opponentOf(player), EndReason.WRONG_DECLARATION);
-		} else if (five && mode == WinMode.AUTO) {
-			result = new GameResult(player, EndReason.FIVE);
 		} else if (moves.size() == size * size) {
 			result = new GameResult(null, EndReason.DRAW);
 		} else {

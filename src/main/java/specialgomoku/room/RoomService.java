@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,6 @@ import specialgomoku.room.Messages.State;
 import specialgomoku.room.Room.Player;
 import specialgomoku.rule.GameResult;
 import specialgomoku.rule.GomokuGame;
-import specialgomoku.rule.WinMode;
 
 /** 방 만들기, 들어가기, 재접속, 시간 초과를 맡는다. 모든 정보는 메모리에만 있다. */
 @Service
@@ -32,6 +32,8 @@ public class RoomService {
 	static final Duration RECONNECT_GRACE = Duration.ofSeconds(60);
 	static final Duration EMPTY_ROOM_TTL = Duration.ofMinutes(10);
 	private static final int NICKNAME_MAX = 10;
+	/** 공백과 제어 문자, 그리고 글자로 분류되지만 화면에는 빈칸으로 보이는 문자(한글 채움 문자 등) */
+	private static final Pattern INVISIBLE = Pattern.compile("[\\p{Z}\\p{C}\\s\\u3164\\u115F\\u1160\\uFFA0\\u2800]+");
 	private static final int FIRST_ID = 1000;
 	private static final int ID_COUNT = 9000;
 
@@ -51,13 +53,13 @@ public class RoomService {
 		this.clock = clock;
 	}
 
-	public void create(Connection connection, String nickname, int size, WinMode mode) {
+	public void create(Connection connection, String nickname, int size) {
 		requireNoSeat(connection);
 		String name = validNickname(nickname);
-		if (!GomokuGame.isValidSize(size) || mode == null) {
-			throw new RoomException("INVALID", "판 크기와 승리 판정 방식을 골라 주세요.");
+		if (!GomokuGame.isValidSize(size)) {
+			throw new RoomException("INVALID", "판 크기를 골라 주세요.");
 		}
-		Room room = register(size, mode);
+		Room room = register(size);
 		synchronized (room) {
 			sit(room, name, connection);
 		}
@@ -193,11 +195,11 @@ public class RoomService {
 		}
 	}
 
-	private Room register(int size, WinMode mode) {
+	private Room register(int size) {
 		int start = ThreadLocalRandom.current().nextInt(ID_COUNT);
 		for (int i = 0; i < ID_COUNT; i++) {
 			String id = String.valueOf(FIRST_ID + (start + i) % ID_COUNT);
-			Room room = new Room(id, size, mode);
+			Room room = new Room(id, size);
 			if (rooms.putIfAbsent(id, room) == null) {
 				return room;
 			}
@@ -223,7 +225,7 @@ public class RoomService {
 				|| room.game.isFinished() && room.players.stream().allMatch(p -> p.rematch);
 		if (bothHere && bothAgreed) {
 			room.players.forEach(p -> p.rematch = false);
-			room.game = new GomokuGame(room.size, room.mode, ThreadLocalRandom.current().nextInt(2));
+			room.game = new GomokuGame(room.size, ThreadLocalRandom.current().nextInt(2));
 		}
 	}
 
@@ -240,7 +242,7 @@ public class RoomService {
 		GomokuGame game = room.game;
 		Player me = room.players.get(index);
 		Phase phase = game == null ? Phase.WAITING : game.isFinished() ? Phase.FINISHED : Phase.PLAYING;
-		return new State("state", room.id, room.size, room.mode, phase,
+		return new State("state", room.id, room.size, phase,
 				new Me(me.nickname, me.rematch),
 				room.players.size() == 2 ? opponentView(room, 1 - index) : null,
 				phase == Phase.PLAYING && game.turn() == index,
@@ -300,7 +302,7 @@ public class RoomService {
 
 	private static String validNickname(String nickname) {
 		String name = nickname == null ? "" : nickname.strip();
-		if (name.isEmpty() || name.length() > NICKNAME_MAX) {
+		if (INVISIBLE.matcher(name).replaceAll("").isEmpty() || name.length() > NICKNAME_MAX) {
 			throw new RoomException("INVALID", "닉네임을 1~" + NICKNAME_MAX + "자로 입력해 주세요.");
 		}
 		return name;

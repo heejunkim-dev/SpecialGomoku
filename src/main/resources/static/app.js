@@ -4,12 +4,6 @@ const $ = (id) => document.getElementById(id);
 const SESSION_KEY = "omok-seat";
 const SILENCE_LIMIT_MS = 25_000;
 
-const MODE_HELP = {
-	AUTO: "돌 5개 이상이 이어지는 순간 바로 이깁니다.",
-	DECLARE: "‘오목!’을 누르고 둔 수로 5개 이상이 되면 이기고, 아니면 집니다. 선언하지 않으면 5개가 되어도 알려주지 않습니다.",
-};
-const MODE_NAME = { AUTO: "자동 판정", DECLARE: "직접 선언" };
-
 let socket = null;
 let lastHeard = 0;
 let reconnectTimer = null;
@@ -145,13 +139,8 @@ function showHome() {
 		$("create-form").hidden = true;
 		$("room-field").hidden = true;
 	}
-	updateModeHelp();
 	show("home");
 	$("nickname").focus();
-}
-
-function updateModeHelp() {
-	$("mode-help").textContent = MODE_HELP[document.querySelector("[name=mode]:checked").value];
 }
 
 function request(message) {
@@ -171,11 +160,10 @@ function request(message) {
 	if (!send(message)) queued = message;
 }
 
-$("create-form").addEventListener("change", updateModeHelp);
 $("create-form").addEventListener("submit", (event) => {
 	event.preventDefault();
 	const form = new FormData(event.target);
-	request({ type: "create", size: Number(form.get("size")), mode: form.get("mode") });
+	request({ type: "create", size: Number(form.get("size")) });
 });
 $("join-form").addEventListener("submit", (event) => {
 	event.preventDefault();
@@ -242,7 +230,6 @@ function resultText({ outcome, reason }) {
 	const name = state.opponent.nickname;
 	const won = outcome === "WIN";
 	return {
-		FIVE: won ? "5개 이상을 이었습니다." : `${name}님이 5개 이상을 이었습니다.`,
 		DECLARED: won ? "선언에 성공했습니다." : `${name}님이 선언에 성공했습니다.`,
 		WRONG_DECLARATION: won ? `${name}님의 선언이 틀렸습니다.` : "선언했지만 5개가 아니었습니다.",
 		RESIGN: won ? `${name}님이 기권했습니다.` : "기권했습니다.",
@@ -252,7 +239,7 @@ function resultText({ outcome, reason }) {
 }
 
 function renderGame() {
-	const { phase, myTurn, opponent, me, result, mode, size, room } = state;
+	const { phase, myTurn, opponent, me, result, size, room } = state;
 	const playing = phase === "PLAYING";
 
 	$("turn").textContent = playing
@@ -261,13 +248,18 @@ function renderGame() {
 
 	$("play-actions").hidden = !playing;
 	$("end-actions").hidden = playing;
-	$("declare").hidden = mode !== "DECLARE";
 	$("declare").disabled = !myTurn;
 	$("declare").setAttribute("aria-pressed", String(declaring));
 	$("legend-opponent").textContent = opponent.nickname;
+	if (result?.moves.length) {
+		const iAmBlack = result.moves[0].mine;
+		$("legend-me").className = iAmBlack ? "black" : "white";
+		$("legend-opponent").className = iAmBlack ? "white" : "black";
+	}
+	$("end-legend").hidden = !result?.moves.length;
 	$("rematch").disabled = me.rematch;
 	$("rematch").textContent = me.rematch ? "상대를 기다리는 중" : "한 판 더";
-	$("room-info").textContent = `${room}번 방 · ${size}줄 · ${MODE_NAME[mode]}`;
+	$("room-info").textContent = `${room}번 방 · ${size}줄`;
 
 	renderNotice();
 	renderBoard();
@@ -350,11 +342,13 @@ function renderBoard() {
 
 	if (result) {
 		const winning = new Set(result.winningStones.map((p) => `${p.x},${p.y}`));
-		result.moves.forEach(({ x, y, mine }, index) => {
+		// 먼저 둔 사람이 검은 돌이다.
+		result.moves.forEach(({ x, y }, index) => {
+			const color = index % 2 === 0 ? "black" : "white";
 			const win = winning.has(`${x},${y}`) ? " win" : "";
 			nodes.push(
-				svg("circle", { cx: x, cy: y, r: 0.44, class: `stone ${mine ? "mine" : "theirs"}${win}` }),
-				svg("text", { x, y, class: "number" }, index + 1));
+				svg("circle", { cx: x, cy: y, r: 0.44, class: `stone ${color}${win}` }),
+				svg("text", { x, y, class: `number ${color}` }, index + 1));
 		});
 	} else {
 		for (const { x, y } of stones) nodes.push(svg("circle", { cx: x, cy: y, r: 0.45, class: "stone" }));

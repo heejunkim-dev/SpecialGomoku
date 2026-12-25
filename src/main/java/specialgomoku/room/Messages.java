@@ -4,7 +4,6 @@ import java.util.Collection;
 import java.util.List;
 import specialgomoku.rule.EndReason;
 import specialgomoku.rule.Point;
-import specialgomoku.rule.WinMode;
 
 /** 서버가 브라우저로 보내는 메시지 */
 public final class Messages {
@@ -32,7 +31,7 @@ public final class Messages {
 	 * 받는 사람 기준의 현재 상태.
 	 * 게임 중에는 result가 null이고, 돌 주인을 알 수 있는 값은 result에만 들어 있다.
 	 */
-	public record State(String type, String room, int size, WinMode mode, Phase phase, Me me, Opponent opponent,
+	public record State(String type, String room, int size, Phase phase, Me me, Opponent opponent,
 			boolean myTurn, List<Point> stones, Point last, Result result) {
 	}
 
