@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#24352e">
+	<title>블라인드 오목</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23d9ab66'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%23858a8c'/%3E%3C/svg%3E">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<main id="home" hidden>
+		<header class="intro">
+			<h1>블라인드 오목</h1>
+			<p>돌은 모두 같은 회색입니다. 누가 어디에 뒀는지는 기억하세요.</p>
+		</header>
+		<div class="panel">
+			<p id="invited" hidden></p>
+			<label class="field">
+				<span>닉네임</span>
+				<input id="nickname" maxlength="10" autocomplete="nickname" enterkeyhint="done">
+			</label>
+
+			<form id="create-form">
+				<h2>방 만들기</h2>
+				<fieldset>
+					<legend>판 크기</legend>
+					<div class="choices">
+						<label><input type="radio" name="size" value="11"><span>11줄</span></label>
+						<label><input type="radio" name="size" value="13"><span>13줄</span></label>
+						<label><input type="radio" name="size" value="15" checked><span>15줄</span></label>
+					</div>
+				</fieldset>
+				<fieldset>
+					<legend>승리 판정</legend>
+					<div class="choices">
+						<label><input type="radio" name="mode" value="AUTO" checked><span>자동</span></label>
+						<label><input type="radio" name="mode" value="DECLARE"><span>직접 선언</span></label>
+					</div>
+					<p id="mode-help" class="help"></p>
+				</fieldset>
+				<button class="primary">방 만들기</button>
+			</form>
+
+			<form id="join-form">
+				<h2>방 들어가기</h2>
+				<label class="field" id="room-field">
+					<span>방 번호</span>
+					<input id="room-number" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리">
+				</label>
+				<button>들어가기</button>
+			</form>
+			<p id="home-error" class="error" role="alert"></p>
+		</div>
+	</main>
+
+	<main id="waiting" hidden>
+		<div class="panel">
+			<h1 id="waiting-title"></h1>
+			<p id="waiting-room" class="room-number"></p>
+			<label class="field" id="invite-field">
+				<span>초대 링크</span>
+				<input id="invite-link" readonly>
+			</label>
+			<a href="/">처음으로</a>
+		</div>
+	</main>
+
+	<main id="game" hidden>
+		<header class="status">
+			<h1 id="turn" aria-live="polite"></h1>
+			<p id="notice" aria-live="polite"></p>
+		</header>
+		<div id="board-frame"><svg id="board" role="img" aria-label="오목판"></svg></div>
+		<footer>
+			<div id="play-actions" class="actions">
+				<button id="declare" class="primary" aria-pressed="false">오목!</button>
+				<button id="resign">기권</button>
+			</div>
+			<div id="end-actions" class="actions">
+				<p class="legend"><span class="mine">나</span><span class="theirs" id="legend-opponent"></span></p>
+				<button id="rematch" class="primary">한 판 더</button>
+				<a href="/">처음으로</a>
+			</div>
+			<p id="room-info"></p>
+		</footer>
+	</main>
+
+	<main id="lost" hidden>
+		<div class="panel">
+			<h1 id="lost-title"></h1>
+			<p id="lost-message"></p>
+			<a href="/">처음으로</a>
+		</div>
+	</main>
+
+	<p id="connection" role="status" hidden>서버와 연결하는 중…</p>
+
+	<dialog id="resign-dialog">
+		<form method="dialog">
+			<h2>정말 기권할까요?</h2>
+			<p>기권하면 상대가 이깁니다.</p>
+			<div class="actions">
+				<button value="cancel" autofocus>계속 두기</button>
+				<button value="resign" class="danger">기권하기</button>
+			</div>
+		</form>
+	</dialog>
+
+	<noscript>이 게임은 JavaScript가 필요합니다.</noscript>
+	<script src="app.js"></script>
+</body>
+</html>
